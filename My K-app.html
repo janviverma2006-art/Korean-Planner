@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Korean Study Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600&family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:#faf9f7;color:#1a1816;font-size:15px;line-height:1.6;min-height:100vh}
+/* HEADER */
+.hdr{background:#fff;border-bottom:1px solid #e8e4df;padding:14px 16px 0;position:sticky;top:0;z-index:50}
+.hdr-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.logo{display:flex;align-items:center;gap:9px}
+.logo-ico{width:34px;height:34px;background:#e8527a;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'Noto Serif KR',serif;color:#fff;font-size:15px;font-weight:600}
+.logo-text{font-size:15px;font-weight:600}
+.logo-sub{font-size:11px;color:#7a746e}
+.streak{background:#fdf0e8;color:#e76f28;font-size:12px;font-weight:600;padding:5px 11px;border-radius:20px}
+/* NAV */
+.nav{display:flex;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav button{flex-shrink:0;padding:9px 14px;font-size:13px;font-weight:500;color:#7a746e;background:none;border:none;border-bottom:2.5px solid transparent;cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap}
+.nav button.on{color:#e8527a;border-bottom-color:#e8527a}
+/* MAIN */
+.main{padding:16px;max-width:500px;margin:0 auto}
+.tab{display:none}
+.tab.on{display:block}
+/* CARD */
+.card{background:#fff;border:1px solid #e8e4df;border-radius:12px;padding:14px;margin-bottom:12px}
+.card-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.card-title{font-size:14px;font-weight:600}
+/* BADGE */
+.bdg{font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px}
+.bdg-pink{background:#fdeef3;color:#c13560}
+.bdg-teal{background:#e6f5f3;color:#2a9d8f}
+.bdg-amber{background:#fdf0e8;color:#e76f28}
+.bdg-purple{background:#f0effe;color:#6c5ce7}
+.bdg-green{background:#ebf5ef;color:#3d8a5c}
+/* WEEK CHIPS */
+.chips{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;margin-bottom:14px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;width:42px;border:1px solid #e8e4df;border-radius:8px;padding:7px 4px;text-align:center;cursor:pointer;background:#fff}
+.chip.on{background:#e8527a;border-color:#e8527a}
+.chip .dn{font-size:10px;font-weight:600;text-transform:uppercase;color:#7a746e;letter-spacing:.04em}
+.chip.on .dn{color:rgba(255,255,255,.8)}
+.chip .dd{font-size:15px;font-weight:600;color:#1a1816}
+.chip.on .dd{color:#fff}
+.chip .dot{width:4px;height:4px;border-radius:50%;background:#e8527a;margin:3px auto 0}
+.chip.on .dot{background:rgba(255,255,255,.6)}
+.chip.empty .dot{opacity:0}
+/* TASKS */
+.task{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid #f0ece8;cursor:pointer}
+.task:last-child{border-bottom:none;padding-bottom:0}
+.task:first-child{padding-top:0}
+.chk{width:20px;height:20px;border-radius:6px;border:1.5px solid #e8e4df;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;background:#fff;transition:all .15s}
+.chk.on{background:#e8527a;border-color:#e8527a}
+.chk.on::after{content:'✓';color:#fff;font-size:11px;font-weight:700}
+.task-text{font-size:14px;color:#1a1816;line-height:1.4}
+.task-text.done{text-decoration:line-through;color:#b0aaa4}
+.tg{display:inline-block;font-size:10px;font-weight:600;padding:1px 7px;border-radius:10px;margin-top:3px}
+/* INPUT ROW */
+.irow{display:flex;gap:8px;margin-top:12px}
+.irow input,.irow select{flex:1;padding:9px 12px;border:1px solid #e8e4df;border-radius:8px;font-size:13px;color:#1a1816;background:#faf9f7;font-family:'DM Sans',sans-serif;outline:none}
+.irow input:focus,.irow select:focus{border-color:#e8527a;background:#fff}
+.irow button,.btn{padding:9px 14px;background:#e8527a;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap}
+.irow button:hover,.btn:hover{background:#c13560}
+.btn-out{background:#fff;color:#1a1816;border:1px solid #e8e4df}
+.btn-out:hover{border-color:#7a746e;background:#faf9f7}
+/* QUOTE */
+.qkor{font-family:'Noto Serif KR',serif;font-size:18px;color:#e8527a;text-align:center;padding:8px 0 2px}
+.qeng{font-size:12px;color:#7a746e;text-align:center}
+/* TIMER */
+.timer-big{font-size:54px;font-weight:600;letter-spacing:-2px;text-align:center;font-variant-numeric:tabular-nums;line-height:1}
+.timer-lbl{font-size:12px;color:#7a746e;text-align:center;margin:6px 0 14px}
+.timer-row{display:flex;gap:10px;justify-content:center}
+.tbtn{padding:10px 22px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;border:1.5px solid}
+.tbtn.p{background:#e8527a;color:#fff;border-color:#e8527a}
+.tbtn.p:hover{background:#c13560}
+.tbtn.s{background:#fff;color:#1a1816;border-color:#e8e4df}
+.presets{display:flex;gap:7px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.ppill{padding:5px 13px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid #e8e4df;background:#fff;color:#7a746e;font-family:'DM Sans',sans-serif}
+.ppill:hover{border-color:#e8527a;color:#e8527a}
+.ppill.on{background:#fdeef3;border-color:#e8527a;color:#c13560}
+/* SESSION LOG */
+.slog-title{font-size:12px;font-weight:600;color:#7a746e;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.slog-row{display:flex;justify-content:space-between;font-size:13px;color:#7a746e;padding:6px 0;border-bottom:1px solid #f0ece8}
+.slog-row:last-child{border-bottom:none}
+.slog-row span:last-child{color:#2a9d8f;font-weight:600}
+/* TOPICS */
+.trow{padding:11px 0;border-bottom:1px solid #f0ece8}
+.trow:last-child{border-bottom:none}
+.trow-top{display:flex;justify-content:space-between;margin-bottom:7px}
+.trow-name{font-size:14px;font-weight:500}
+.trow-pct{font-size:13px;font-weight:600;color:#7a746e}
+.pbar{height:6px;background:#e8e4df;border-radius:3px;overflow:hidden}
+.pfill{height:100%;border-radius:3px;transition:width .4s ease}
+.trow-sub{font-size:12px;color:#7a746e;margin-top:4px}
+.trow-btns{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.tbtn2{padding:4px 11px;border-radius:20px;font-size:11px;font-weight:600;border:1.5px solid #e8e4df;background:#fff;cursor:pointer;font-family:'DM Sans',sans-serif;color:#7a746e}
+.tbtn2:hover{border-color:#e8527a;color:#e8527a}
+/* VOCAB */
+.vsearch{width:100%;padding:10px 14px;border:1px solid #e8e4df;border-radius:8px;font-size:14px;color:#1a1816;background:#faf9f7;font-family:'DM Sans',sans-serif;outline:none;margin-bottom:11px}
+.vsearch:focus{border-color:#e8527a;background:#fff}
+.vfilters{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:11px}
+.vcard{background:#fff;border:1px solid #e8e4df;border-radius:12px;padding:13px 14px;margin-bottom:9px;cursor:pointer}
+.vcard:hover{border-color:#e8527a}
+.vkor{font-family:'Noto Serif KR',serif;font-size:22px;color:#e8527a;font-weight:600;margin-bottom:2px}
+.vrom{font-size:12px;color:#7a746e;margin-bottom:4px}
+.veng{font-size:14px;color:#1a1816}
+.vex{font-size:12px;color:#7a746e;margin-top:6px;font-style:italic;line-height:1.5;display:none}
+.vcard.open .vex{display:block}
+.vfoot{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.know-btns{display:flex;gap:6px}
+.kbtn{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;border:1.5px solid;cursor:pointer;font-family:'DM Sans',sans-serif}
+.kbtn.y{border-color:#3d8a5c;color:#3d8a5c;background:#fff}
+.kbtn.y:hover{background:#ebf5ef}
+.kbtn.n{border-color:#e8527a;color:#e8527a;background:#fff}
+.kbtn.n:hover{background:#fdeef3}
+/* MODAL */
+.modal-wrap{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:200;visibility:hidden;opacity:0;transition:opacity .2s}
+.modal-wrap.open{visibility:visible;opacity:1}
+.modal{background:#fff;border-radius:16px 16px 0 0;width:100%;max-width:500px;padding:20px 16px 36px;transform:translateY(40px);transition:transform .2s}
+.modal-wrap.open .modal{transform:translateY(0)}
+.modal-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.modal-hd span{font-size:16px;font-weight:600}
+.modal-hd button{background:none;border:none;font-size:20px;cursor:pointer;color:#7a746e;padding:2px 6px}
+.mlabel{display:block;font-size:12px;font-weight:600;color:#7a746e;text-transform:uppercase;letter-spacing:.04em;margin:11px 0 4px}
+.modal input,.modal select,.modal textarea{width:100%;padding:9px 12px;border:1px solid #e8e4df;border-radius:8px;font-size:14px;color:#1a1816;background:#faf9f7;font-family:'DM Sans',sans-serif;outline:none}
+.modal input:focus,.modal select:focus,.modal textarea:focus{border-color:#e8527a;background:#fff}
+.modal textarea{min-height:56px;resize:vertical}
+/* STATS */
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.sbox{background:#fff;border:1px solid #e8e4df;border-radius:12px;padding:13px}
+.sval{font-size:26px;font-weight:600}
+.slbl{font-size:12px;color:#7a746e;margin-top:2px}
+.hgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
+.hcell{aspect-ratio:1;border-radius:3px;background:#e8e4df}
+.hcell.l1{background:#fdeef3}
+.hcell.l2{background:#f7bdd0}
+.hcell.l3{background:#e8527a}
+.hcell.l4{background:#c13560}
+.hdl{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:4px}
+.hdl span{font-size:10px;color:#b0aaa4;text-align:center}
+/* GUIDE */
+.gstep{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #f0ece8}
+.gstep:last-child{border-bottom:none}
+.gnum{width:28px;height:28px;border-radius:50%;background:#fdeef3;color:#c13560;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.gtitle{font-size:14px;font-weight:600;margin-bottom:3px}
+.gdesc{font-size:13px;color:#7a746e;line-height:1.5}
+.tipbox{background:#e6f5f3;border-radius:8px;padding:12px;margin-top:10px;font-size:13px;color:#2a9d8f;line-height:1.5}
+.rrow{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #f0ece8}
+.rrow:last-child{border-bottom:none}
+.rlink{text-decoration:none;color:inherit;display:flex;transition:background .15s;border-radius:6px;margin:0 -4px;padding:9px 4px}
+.rlink:hover{background:#faf9f7}
+.rext{font-size:14px;color:#b0aaa4;flex-shrink:0}
+.rname{font-size:13px;font-weight:500}
+.rtag{font-size:11px;color:#7a746e;margin-top:1px}
+/* MISC */
+.sec-lbl{font-size:11px;font-weight:700;color:#7a746e;text-transform:uppercase;letter-spacing:.06em;margin:16px 0 8px}
+.empty{text-align:center;padding:18px 0;color:#7a746e;font-size:13px}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-top">
+    <div class="logo">
+      <div class="logo-ico">한</div>
+      <div>
+        <div class="logo-text">Korean Study Planner</div>
+        <div class="logo-sub">by Jiya ✨</div>
+      </div>
+    </div>
+    <div class="streak">🔥 <span id="snum">0</span> day streak</div>
+  </div>
+  <div class="nav">
+    <button class="on" onclick="go('weekly',this)">Weekly</button>
+    <button onclick="go('daily',this)">Daily</button>
+    <button onclick="go('topics',this)">Topics</button>
+    <button onclick="go('vocab',this)">Vocab</button>
+    <button onclick="go('stats',this)">Progress</button>
+    <button onclick="go('guide',this)">Guide</button>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- WEEKLY -->
+<div id="weekly" class="tab on">
+  <div class="chips" id="chips"></div>
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-title" id="day-lbl">Today</div>
+      <span class="bdg bdg-pink" id="day-bdg">0/0 done</span>
+    </div>
+    <div id="day-list"></div>
+    <div class="irow">
+      <input id="task-inp" type="text" placeholder="Add a task for this day..." onkeydown="if(event.key==='Enter')addTask()" />
+      <button onclick="addTask()">Add</button>
+    </div>
+  </div>
+  <div class="qkor" id="qkor">매일 조금씩</div>
+  <div class="qeng" id="qeng">A little every day</div>
+</div>
+
+<!-- DAILY -->
+<div id="daily" class="tab">
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-title">Study timer</div>
+      <span class="bdg bdg-teal" id="mode-lbl">Focus</span>
+    </div>
+    <div class="timer-big" id="tdisp">25:00</div>
+    <div class="timer-lbl" id="tlbl">Ready to focus?</div>
+    <div class="timer-row">
+      <button class="tbtn p" id="tstart" onclick="toggleTimer()">Start</button>
+      <button class="tbtn s" onclick="resetTimer()">Reset</button>
+    </div>
+    <div class="presets">
+      <button class="ppill on" onclick="setPreset(25,'Focus',this)">25 min</button>
+      <button class="ppill" onclick="setPreset(10,'Short break',this)">10 min</button>
+      <button class="ppill" onclick="setPreset(5,'Quick vocab',this)">5 min</button>
+      <button class="ppill" onclick="setPreset(45,'Deep study',this)">45 min</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title" style="margin-bottom:10px">Today's goals</div>
+    <div id="goals-list"></div>
+    <div class="irow">
+      <input id="goal-inp" type="text" placeholder="e.g. Learn 5 new words..." onkeydown="if(event.key==='Enter')addGoal()" />
+      <button onclick="addGoal()">Add</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="slog-title">Session log — today</div>
+    <div id="slog"><div class="empty">No sessions yet</div></div>
+  </div>
+</div>
+
+<!-- TOPICS -->
+<div id="topics" class="tab">
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-title">Topic progress</div>
+      <span class="bdg bdg-purple" id="topic-overall">0% overall</span>
+    </div>
+    <div id="topic-list"></div>
+  </div>
+  <div class="sec-lbl">Study notes</div>
+  <div class="card">
+    <textarea id="notes" style="width:100%;min-height:90px;border:none;outline:none;font-size:14px;font-family:'DM Sans',sans-serif;color:#1a1816;background:transparent;resize:vertical;line-height:1.6" placeholder="Write grammar rules, tricky words, anything you want to remember..."></textarea>
+  </div>
+</div>
+
+<!-- VOCAB -->
+<div id="vocab" class="tab">
+  <div style="display:flex;gap:8px;margin-bottom:11px">
+    <input class="vsearch" style="margin:0;flex:1" id="vsearch" type="text" placeholder="Search words..." oninput="renderVocab()" />
+    <button class="btn" onclick="checkPwdAndOpen()">+ Add word</button>
+  </div>
+  <div class="vfilters" id="vf">
+    <button class="ppill on" onclick="setVF('all',this)">All</button>
+    <button class="ppill" onclick="setVF('beginner',this)">Beginner</button>
+    <button class="ppill" onclick="setVF('intermediate',this)">Intermediate</button>
+    <button class="ppill" onclick="setVF('advanced',this)">Advanced</button>
+    <button class="ppill" onclick="setVF('review',this)">Review ✗</button>
+    <button class="ppill" onclick="setVF('known',this)">Known ✓</button>
+  </div>
+  <div id="vcount" style="font-size:12px;color:#7a746e;margin-bottom:10px"></div>
+  <div id="vlist"></div>
+</div>
+
+<!-- STATS -->
+<div id="stats" class="tab">
+  <div class="sgrid">
+    <div class="sbox"><div class="sval" id="s-min">0</div><div class="slbl">Minutes studied</div></div>
+    <div class="sbox"><div class="sval" id="s-str">0</div><div class="slbl">Day streak</div></div>
+    <div class="sbox"><div class="sval" id="s-tasks">0</div><div class="slbl">Tasks done</div></div>
+    <div class="sbox"><div class="sval" id="s-known">0</div><div class="slbl">Vocab known</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title" style="margin-bottom:10px">Study heatmap — last 28 days</div>
+    <div class="hgrid" id="hmap"></div>
+    <div class="hdl"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+    <div style="display:flex;gap:6px;align-items:center;margin-top:10px">
+      <span style="font-size:11px;color:#b0aaa4">Less</span>
+      <div style="width:12px;height:12px;border-radius:2px;background:#e8e4df"></div>
+      <div style="width:12px;height:12px;border-radius:2px;background:#fdeef3"></div>
+      <div style="width:12px;height:12px;border-radius:2px;background:#f7bdd0"></div>
+      <div style="width:12px;height:12px;border-radius:2px;background:#e8527a"></div>
+      <div style="width:12px;height:12px;border-radius:2px;background:#c13560"></div>
+      <span style="font-size:11px;color:#b0aaa4">More</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title" style="margin-bottom:10px">Topic breakdown</div>
+    <div id="s-topics"></div>
+  </div>
+</div>
+
+<!-- GUIDE -->
+<div id="guide" class="tab">
+  <div class="card">
+    <div class="card-title" style="margin-bottom:14px">How to use this planner</div>
+    <div class="gstep"><div class="gnum">1</div><div><div class="gtitle">Weekly tab — plan your week</div><div class="gdesc">Tap any day chip to switch days. Add tasks, tick them off as you study. Streak resets if you miss a day so study a little daily!</div></div></div>
+    <div class="gstep"><div class="gnum">2</div><div><div class="gtitle">Daily tab — use the Pomodoro timer</div><div class="gdesc">Pick 25 min (focus), 5 min (quick vocab), or 45 min (deep study). Hit Start. When it ends, session is auto-saved and added to your heatmap.</div></div></div>
+    <div class="gstep"><div class="gnum">3</div><div><div class="gtitle">Topics tab — update your progress</div><div class="gdesc">After studying a topic, tap +10%, +25%, or Done ✓. Each topic has a source hint below it. Use the notes box to jot grammar rules.</div></div></div>
+    <div class="gstep"><div class="gnum">4</div><div><div class="gtitle">Vocab tab — add and review words</div><div class="gdesc">Tap any card to see the example sentence. Mark "Know it ✓" once memorised, "Review ✗" to keep practising. Use "+ Add word" to add your own words anytime.</div></div></div>
+    <div class="gstep"><div class="gnum">5</div><div><div class="gtitle">Progress tab — watch your growth</div><div class="gdesc">Heatmap fills up as you complete timer sessions. Stats update automatically across all tabs.</div></div></div>
+    <div class="tipbox">💡 Even 5 minutes a day keeps your streak alive. Consistency > long sessions!</div>
+  </div>
+  <div class="sec-lbl">Best free resources</div>
+  <div class="card">
+    <a class="rrow rlink" href="https://talktomeinkorean.com" target="_blank" rel="noopener"><div><div class="rname">Talk To Me In Korean</div><div class="rtag">Best structured free course — PDF + audio lessons</div></div><span class="bdg bdg-pink">Top pick ↗</span></a>
+    <a class="rrow rlink" href="https://papago.naver.com" target="_blank" rel="noopener"><div><div class="rname">Naver Papago / Dictionary</div><div class="rtag">Best Korean-English dictionary, free</div></div><span class="rext">↗</span></a>
+    <a class="rrow rlink" href="https://www.youtube.com/@KoreanClass101" target="_blank" rel="noopener"><div><div class="rname">KoreanClass101 on YouTube</div><div class="rtag">Free video lessons — beginner to advanced</div></div><span class="rext">↗</span></a>
+    <a class="rrow rlink" href="https://open.spotify.com/show/0iwr3MBHlDs3XFMXcBCFDl" target="_blank" rel="noopener"><div><div class="rname">TTMIK Podcast on Spotify</div><div class="rtag">Listening practice while commuting</div></div><span class="rext">↗</span></a>
+    <a class="rrow rlink" href="https://www.hellotalk.com" target="_blank" rel="noopener"><div><div class="rname">HelloTalk app</div><div class="rtag">Chat with native Korean speakers for free</div></div><span class="rext">↗</span></a>
+    <a class="rrow rlink" href="https://apps.ankiweb.net" target="_blank" rel="noopener"><div><div class="rname">Anki flashcard app</div><div class="rtag">Spaced repetition — best for vocab retention</div></div><span class="rext">↗</span></a>
+    <a class="rrow rlink" href="https://www.netflix.com/browse/genre/67673513" target="_blank" rel="noopener"><div><div class="rname">Netflix K-dramas</div><div class="rtag">Korean + English subtitles — fun listening practice</div></div><span class="rext">↗</span></a>
+    <a class="rrow rlink" href="https://www.duolingo.com/course/ko/en/Learn-Korean" target="_blank" rel="noopener" style="border:none"><div><div class="rname">Duolingo Korean</div><div class="rtag">Daily habit builder for complete beginners</div></div><span class="rext">↗</span></a>
+  </div>
+  <div class="sec-lbl">Suggested weekly schedule</div>
+  <div class="card">
+    <div class="rrow"><div class="rname" style="font-weight:600">Mon / Wed / Fri</div><div style="font-size:13px;color:#7a746e">Grammar + new vocab — 25 min</div></div>
+    <div class="rrow"><div class="rname" style="font-weight:600">Tue / Thu</div><div style="font-size:13px;color:#7a746e">Listening (K-drama / podcast) — 20 min</div></div>
+    <div class="rrow"><div class="rname" style="font-weight:600">Saturday</div><div style="font-size:13px;color:#7a746e">Speaking practice + vocab review — 30 min</div></div>
+    <div class="rrow" style="border:none"><div class="rname" style="font-weight:600">Sunday</div><div style="font-size:13px;color:#7a746e">Weekly review + plan next week — 15 min</div></div>
+  </div>
+</div>
+
+</div>
+
+<!-- ADD VOCAB MODAL -->
+<div class="modal-wrap" id="modal">
+  <div class="modal">
+    <div class="modal-hd">
+      <span>Add new word</span>
+      <button onclick="closeModal()">✕</button>
+    </div>
+    <label class="mlabel">Korean word *</label>
+    <input id="m-kor" type="text" placeholder="감사해요" />
+    <label class="mlabel">Romanization *</label>
+    <input id="m-rom" type="text" placeholder="Gamsahaeyo" />
+    <label class="mlabel">English meaning *</label>
+    <input id="m-eng" type="text" placeholder="Thank you (casual)" />
+    <label class="mlabel">Example sentence (optional)</label>
+    <textarea id="m-ex" placeholder="도와줘서 감사해요."></textarea>
+    <label class="mlabel">Level</label>
+    <select id="m-lvl">
+      <option value="beginner">Beginner</option>
+      <option value="intermediate">Intermediate</option>
+      <option value="advanced">Advanced</option>
+    </select>
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <button class="btn" style="flex:1" onclick="saveWord()">Save word</button>
+      <button class="btn btn-out" style="flex:1" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────
+var DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+var FULL = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+var QUOTES = [
+  {k:'매일 조금씩',e:'A little every day'},
+  {k:'할 수 있어요!',e:'You can do it!'},
+  {k:'천천히 해도 괜찮아',e:"It's okay to go slowly"},
+  {k:'꾸준히 하면 돼요',e:'Just stay consistent'},
+  {k:'오늘도 화이팅!',e:'Fighting today too!'},
+  {k:'잘하고 있어요',e:"You're doing great"},
+  {k:'포기하지 마세요',e:"Don't give up"},
+  {k:'노력하면 돼요',e:'Effort is all it takes'}
+];
+var TAG_COL = {hangul:'bdg-pink',vocab:'bdg-teal',grammar:'bdg-purple',listening:'bdg-amber',speaking:'bdg-green',writing:'bdg-pink',lesson:'bdg-teal',review:'bdg-amber',plan:'bdg-purple',reading:'bdg-green'};
+
+var DEF_VOCAB = [
+  {k:'안녕하세요',r:'Annyeonghaseyo',e:'Hello (formal)',x:'안녕하세요! 처음 뵙겠습니다.',l:'beginner',known:false},
+  {k:'안녕',r:'Annyeong',e:'Hi / Bye (casual)',x:'안녕! 잘 지냈어?',l:'beginner',known:false},
+  {k:'감사합니다',r:'Gamsahamnida',e:'Thank you (formal)',x:'도와주셔서 감사합니다.',l:'beginner',known:false},
+  {k:'감사해요',r:'Gamsahaeyo',e:'Thank you (polite)',x:'선물 감사해요!',l:'beginner',known:false},
+  {k:'괜찮아요',r:'Gwaenchanayo',e:"It's okay / I'm fine",x:'걱정 마세요, 괜찮아요.',l:'beginner',known:false},
+  {k:'미안해요',r:'Mianhaeyo',e:"I'm sorry",x:'늦어서 미안해요.',l:'beginner',known:false},
+  {k:'모르겠어요',r:'Moreugeseoyo',e:"I don't know",x:'미안해요, 모르겠어요.',l:'beginner',known:false},
+  {k:'천천히',r:'Cheoncheonhi',e:'Slowly',x:'천천히 말씀해 주세요.',l:'beginner',known:false},
+  {k:'재미있어요',r:'Jaemiisseoyo',e:"It's fun",x:'한국어 공부가 재미있어요!',l:'beginner',known:false},
+  {k:'맛있어요',r:'Masisseoyo',e:"It's delicious",x:'이 김치찌개 정말 맛있어요!',l:'beginner',known:false},
+  {k:'얼마예요?',r:'Eolmayeyo?',e:'How much is it?',x:'이거 얼마예요?',l:'beginner',known:false},
+  {k:'어디예요?',r:'Eodiyeyo?',e:'Where is it?',x:'화장실이 어디예요?',l:'beginner',known:false},
+  {k:'이름이 뭐예요?',r:'Ireumi mwoyeyo?',e:'What is your name?',x:'저는 Jiya예요. 이름이 뭐예요?',l:'beginner',known:false},
+  {k:'아직',r:'Ajik',e:'Still / not yet',x:'아직 배우고 있어요.',l:'beginner',known:false},
+  {k:'정말',r:'Jeongmal',e:'Really / truly',x:'정말요? 대박!',l:'beginner',known:false},
+  {k:'힘들어요',r:'Himdeureoyo',e:"It's hard / tough",x:'오늘 공부가 힘들어요.',l:'intermediate',known:false},
+  {k:'열심히',r:'Yeolsimhi',e:'Diligently / hard',x:'열심히 공부하세요!',l:'intermediate',known:false},
+  {k:'익숙해지다',r:'Iksukhaejida',e:'To get used to',x:'한국어에 익숙해지고 있어요.',l:'intermediate',known:false},
+  {k:'헷갈려요',r:'Hetgallyeoyo',e:"I'm confused",x:'문법이 헷갈려요.',l:'intermediate',known:false},
+  {k:'드디어',r:'Deudieо',e:'Finally / at last',x:'드디어 한국어를 말했어요!',l:'intermediate',known:false},
+  {k:'솔직히',r:'Soljikhi',e:'Honestly',x:'솔직히 말하면, 어려워요.',l:'intermediate',known:false},
+  {k:'그래도',r:'Geuraedo',e:'Still / even so',x:'힘들어요. 그래도 계속할 거예요.',l:'intermediate',known:false},
+  {k:'어쩔 수 없다',r:'Eojjeol su eopda',e:'Nothing can be done about it',x:'어쩔 수 없어요.',l:'intermediate',known:false},
+  {k:'눈치',r:'Nunchi',e:'Social awareness / reading the room',x:'그 사람은 눈치가 없어요.',l:'advanced',known:false},
+  {k:'빨리빨리',r:'Ppalli ppalli',e:'Hurry hurry / quickly',x:'한국 문화에는 빨리빨리 정신이 있어요.',l:'intermediate',known:false}
+];
+
+var DEF_TOPICS = [
+  {n:'Hangul — reading & writing',p:0,c:'#e8527a',s:'자모, 받침, 빠른 읽기 — Alphabet + pronunciation'},
+  {n:'Greetings & self-introduction',p:0,c:'#2a9d8f',s:'인사, 자기소개 — Basic phrases & introductions'},
+  {n:'Numbers (native & sino-Korean)',p:0,c:'#e76f28',s:'숫자, 날짜, 시간 — Numbers, dates & time'},
+  {n:'Basic grammar & particles',p:0,c:'#6c5ce7',s:'은/는, 이/가, 을/를, 에/에서 — Core sentence structure'},
+  {n:'Everyday vocabulary (500 words)',p:0,c:'#3d8a5c',s:'일상 단어 — Naver Dictionary + Anki Korean deck'},
+  {n:'Listening (K-dramas / podcasts)',p:0,c:'#e8527a',s:'드라마로 공부하기 — Netflix, YouTube, podcasts'},
+  {n:'Speaking practice',p:0,c:'#2a9d8f',s:'말하기 연습 — HelloTalk app, record yourself'},
+  {n:'Reading (simple texts)',p:0,c:'#e76f28',s:'읽기 연습 — Webtoons, basic Korean articles'}
+];
+
+var DEF_WEEK = {
+  0:[{t:'Weekly vocab quiz — self test',d:false,g:'review'},{t:'Plan next week topics',d:false,g:'plan'}],
+  1:[{t:'Hangul reading practice — 15 min',d:false,g:'hangul'},{t:'Learn 5 new words',d:false,g:'vocab'}],
+  2:[{t:'Grammar: particles (은/는, 이/가)',d:false,g:'grammar'},{t:'Watch 1 K-drama episode',d:false,g:'listening'}],
+  3:[{t:'Speaking practice — record yourself',d:false,g:'speaking'},{t:'Vocab flashcards — 10 words',d:false,g:'vocab'}],
+  4:[{t:'Write 3 sentences in Korean',d:false,g:'writing'},{t:'Study lesson / resource of choice',d:false,g:'lesson'}],
+  5:[{t:'Korean YouTube — 20 min',d:false,g:'listening'},{t:'Revise this week\'s grammar',d:false,g:'grammar'}],
+  6:[{t:'Review last week\'s vocab',d:false,g:'review'},{t:'Numbers practice',d:false,g:'lesson'}]
+};
+
+// ── STORAGE ───────────────────────────────────────────
+function ld(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function todayK(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+
+var wt = ld('ksp_wt', DEF_WEEK);
+var tp = ld('ksp_tp', DEF_TOPICS);
+var vc = ld('ksp_vc', DEF_VOCAB);
+var tg = ld('ksp_tg_'+todayK(), []);
+var ss = ld('ksp_ss_'+todayK(), []);
+var hm = ld('ksp_hm', {});
+var st = ld('ksp_st', {min:0,tasks:0});
+var selDay = new Date().getDay();
+var vFilter = 'all';
+var timerOn = false;
+var timerSec = 1500;
+var timerMin = 25;
+var timerMode = 'Focus';
+var timerIv = null;
+
+// ── TABS ──────────────────────────────────────────────
+function go(id, btn) {
+  var tabs = document.querySelectorAll('.tab');
+  for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove('on');
+  var navBtns = document.querySelectorAll('.nav button');
+  for (var i = 0; i < navBtns.length; i++) navBtns[i].classList.remove('on');
+  document.getElementById(id).classList.add('on');
+  btn.classList.add('on');
+}
+
+// ── WEEK CHIPS ────────────────────────────────────────
+function buildChips() {
+  var wrap = document.getElementById('chips');
+  wrap.innerHTML = '';
+  for (var i = 0; i < 7; i++) {
+    var tasks = wt[i] || [];
+    var hasTasks = tasks.length > 0;
+    var d = document.createElement('div');
+    d.className = 'chip' + (i === selDay ? ' on' : '') + (hasTasks ? '' : ' empty');
+    d.innerHTML = '<div class="dn">' + DAYS[i] + '</div><div class="dd">' + i + '</div><div class="dot"></div>';
+    (function(day){ d.onclick = function(){ selDay = day; buildChips(); renderDay(); }; })(i);
+    wrap.appendChild(d);
+  }
+}
+
+function renderDay() {
+  var tasks = wt[selDay] || [];
+  var lbl = document.getElementById('day-lbl');
+  var bdg = document.getElementById('day-bdg');
+  var list = document.getElementById('day-list');
+  lbl.textContent = FULL[selDay] + (selDay === new Date().getDay() ? ' (today)' : '');
+  var done = 0;
+  for (var i = 0; i < tasks.length; i++) if (tasks[i].d) done++;
+  bdg.textContent = done + '/' + tasks.length + ' done';
+  list.innerHTML = '';
+  if (!tasks.length) { list.innerHTML = '<div class="empty">No tasks yet — add one below!</div>'; return; }
+  for (var i = 0; i < tasks.length; i++) {
+    (function(idx){
+      var t = tasks[idx];
+      var div = document.createElement('div');
+      div.className = 'task';
+      var tagHtml = t.g ? '<span class="tg bdg '+(TAG_COL[t.g]||'bdg-pink')+'">'+t.g+'</span>' : '';
+      div.innerHTML = '<div class="chk'+(t.d?' on':'')+'" onclick="toggleTask('+idx+')"></div><div><div class="task-text'+(t.d?' done':'')+'">'+t.t+'</div>'+tagHtml+'</div>';
+      list.appendChild(div);
+    })(i);
+  }
+  setQuote();
+}
+
+function toggleTask(i) {
+  wt[selDay][i].d = !wt[selDay][i].d;
+  if (wt[selDay][i].d) { st.tasks = (st.tasks||0) + 1; sv('ksp_st', st); }
+  sv('ksp_wt', wt);
+  renderDay(); buildChips(); updateStats();
+}
+
+function addTask() {
+  var inp = document.getElementById('task-inp');
+  var val = inp.value.trim();
+  if (!val) return;
+  if (!wt[selDay]) wt[selDay] = [];
+  wt[selDay].push({t:val, d:false, g:''});
+  sv('ksp_wt', wt);
+  inp.value = '';
+  renderDay(); buildChips();
+}
+
+function setQuote() {
+  var q = QUOTES[new Date().getDate() % QUOTES.length];
+  document.getElementById('qkor').textContent = q.k;
+  document.getElementById('qeng').textContent = q.e;
+}
+
+// ── GOALS ─────────────────────────────────────────────
+function renderGoals() {
+  var list = document.getElementById('goals-list');
+  list.innerHTML = '';
+  if (!tg.length) { list.innerHTML = '<div class="empty">Add a goal for today</div>'; return; }
+  for (var i = 0; i < tg.length; i++) {
+    (function(idx){
+      var g = tg[idx];
+      var div = document.createElement('div');
+      div.className = 'task';
+      div.innerHTML = '<div class="chk'+(g.d?' on':'')+'" onclick="toggleGoal('+idx+')"></div><div class="task-text'+(g.d?' done':'')+'">'+g.t+'</div>';
+      list.appendChild(div);
+    })(i);
+  }
+}
+function toggleGoal(i) { tg[i].d = !tg[i].d; sv('ksp_tg_'+todayK(), tg); renderGoals(); }
+function addGoal() {
+  var inp = document.getElementById('goal-inp');
+  var val = inp.value.trim();
+  if (!val) return;
+  tg.push({t:val, d:false});
+  sv('ksp_tg_'+todayK(), tg);
+  inp.value = '';
+  renderGoals();
+}
+
+// ── TIMER ─────────────────────────────────────────────
+function fmt(s) { var m = Math.floor(s/60); var sc = s%60; return (m<10?'0':'')+m+':'+(sc<10?'0':'')+sc; }
+function toggleTimer() {
+  if (timerOn) {
+    clearInterval(timerIv); timerOn = false;
+    document.getElementById('tstart').textContent = 'Resume';
+    document.getElementById('tlbl').textContent = 'Paused';
+  } else {
+    timerOn = true;
+    document.getElementById('tstart').textContent = 'Pause';
+    document.getElementById('tlbl').textContent = timerMode + ' in progress...';
+    timerIv = setInterval(function(){
+      timerSec--;
+      document.getElementById('tdisp').textContent = fmt(timerSec);
+      if (timerSec <= 0) {
+        clearInterval(timerIv); timerOn = false;
+        ss.push({m:timerMode, t:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}), min:timerMin});
+        sv('ksp_ss_'+todayK(), ss);
+        st.min = (st.min||0) + timerMin;
+        sv('ksp_st', st);
+        var tk = todayK(); hm[tk] = (hm[tk]||0) + timerMin; sv('ksp_hm', hm);
+        renderSessions(); updateStats(); updateStreak();
+        document.getElementById('tstart').textContent = 'Start';
+        document.getElementById('tlbl').textContent = 'Done! Great work! 🎉';
+        timerSec = timerMin * 60;
+        document.getElementById('tdisp').textContent = fmt(timerSec);
+      }
+    }, 1000);
+  }
+}
+function resetTimer() {
+  clearInterval(timerIv); timerOn = false; timerSec = timerMin * 60;
+  document.getElementById('tdisp').textContent = fmt(timerSec);
+  document.getElementById('tstart').textContent = 'Start';
+  document.getElementById('tlbl').textContent = 'Ready to focus?';
+}
+function setPreset(min, mode, btn) {
+  var pills = document.querySelectorAll('.presets .ppill');
+  for (var i = 0; i < pills.length; i++) pills[i].classList.remove('on');
+  btn.classList.add('on');
+  timerMin = min; timerMode = mode;
+  document.getElementById('mode-lbl').textContent = mode;
+  if (!timerOn) { timerSec = min * 60; document.getElementById('tdisp').textContent = fmt(timerSec); }
+}
+function renderSessions() {
+  var list = document.getElementById('slog');
+  if (!ss.length) { list.innerHTML = '<div class="empty">No sessions yet</div>'; return; }
+  var html = '';
+  for (var i = 0; i < ss.length; i++) html += '<div class="slog-row"><span>'+ss[i].m+' — '+ss[i].t+'</span><span>'+ss[i].min+' min</span></div>';
+  list.innerHTML = html;
+}
+
+// ── TOPICS ────────────────────────────────────────────
+function renderTopics() {
+  var list = document.getElementById('topic-list');
+  list.innerHTML = '';
+  var total = 0;
+  for (var i = 0; i < tp.length; i++) total += tp[i].p;
+  document.getElementById('topic-overall').textContent = Math.round(total/tp.length) + '% overall';
+  for (var i = 0; i < tp.length; i++) {
+    (function(idx){
+      var t = tp[idx];
+      var div = document.createElement('div');
+      div.className = 'trow';
+      div.innerHTML = '<div class="trow-top"><span class="trow-name">'+t.n+'</span><span class="trow-pct">'+t.p+'%</span></div>'
+        +'<div class="pbar"><div class="pfill" style="width:'+t.p+'%;background:'+t.c+'"></div></div>'
+        +'<div class="trow-sub">'+t.s+'</div>'
+        +'<div class="trow-btns">'
+        +'<button class="tbtn2" onclick="adjTopic('+idx+',-10)">−10%</button>'
+        +'<button class="tbtn2" onclick="adjTopic('+idx+',10)">+10%</button>'
+        +'<button class="tbtn2" onclick="adjTopic('+idx+',25)">+25%</button>'
+        +'<button class="tbtn2" onclick="adjTopic('+idx+',100)">Done ✓</button>'
+        +'</div>';
+      list.appendChild(div);
+    })(i);
+  }
+}
+function adjTopic(i, delta) {
+  if (delta === 100) tp[i].p = 100;
+  else tp[i].p = Math.max(0, Math.min(100, tp[i].p + delta));
+  sv('ksp_tp', tp);
+  renderTopics(); updateStats();
+}
+
+// ── VOCAB ─────────────────────────────────────────────
+function renderVocab() {
+  var list = document.getElementById('vlist');
+  var search = document.getElementById('vsearch').value.toLowerCase();
+  var filtered = [];
+  for (var i = 0; i < vc.length; i++) {
+    var v = vc[i];
+    var ms = !search || v.k.indexOf(search) >= 0 || v.e.toLowerCase().indexOf(search) >= 0 || v.r.toLowerCase().indexOf(search) >= 0;
+    var mf = vFilter === 'all' || (vFilter === 'review' ? !v.known : vFilter === 'known' ? v.known : v.l === vFilter);
+    if (ms && mf) filtered.push({v:v, idx:i});
+  }
+  var known = 0; for (var i = 0; i < vc.length; i++) if (vc[i].known) known++;
+  document.getElementById('vcount').textContent = filtered.length + ' word' + (filtered.length===1?'':'s') + ' · ' + known + ' known';
+  list.innerHTML = '';
+  if (!filtered.length) { list.innerHTML = '<div class="empty">No words found</div>'; return; }
+  for (var fi = 0; fi < filtered.length; fi++) {
+    (function(v, idx){
+      var div = document.createElement('div');
+      div.className = 'vcard';
+      div.onclick = function(e) { if (!e.target.classList.contains('kbtn')) div.classList.toggle('open'); };
+      var lvlCls = v.l === 'beginner' ? 'bdg-teal' : v.l === 'advanced' ? 'bdg-amber' : 'bdg-purple';
+      div.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:flex-start">'
+        +'<div><div class="vkor">'+v.k+'</div><div class="vrom">'+v.r+'</div><div class="veng">'+v.e+'</div></div>'
+        +(v.known ? '<span style="font-size:18px;color:#3d8a5c">✓</span>' : '')
+        +'</div>'
+        +'<div class="vex">'+(v.x||'No example yet')+'</div>'
+        +'<div class="vfoot"><span class="bdg '+lvlCls+'">'+v.l+'</span>'
+        +'<div class="know-btns"><button class="kbtn n" onclick="markV('+idx+',false)">Review ✗</button><button class="kbtn y" onclick="markV('+idx+',true)">Know it ✓</button></div>'
+        +'</div>';
+      list.appendChild(div);
+    })(filtered[fi].v, filtered[fi].idx);
+  }
+}
+function markV(i, known) { vc[i].known = known; sv('ksp_vc', vc); renderVocab(); updateStats(); }
+function setVF(f, btn) {
+  vFilter = f;
+  var pills = document.querySelectorAll('#vf .ppill');
+  for (var i = 0; i < pills.length; i++) pills[i].classList.remove('on');
+  btn.classList.add('on');
+  renderVocab();
+}
+// ── VOCAB PASSWORD ────────────────────────────────────
+var VOCAB_PWD = 'jiya2025';
+function checkPwdAndOpen() {
+  var pwd = prompt('Enter password to add words:');
+  if (pwd === null) return;
+  if (pwd === VOCAB_PWD) {
+    openModal();
+  } else {
+    alert('Incorrect password!');
+  }
+}
+function openModal() { document.getElementById('modal').classList.add('open'); }
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  var ids = ['m-kor','m-rom','m-eng','m-ex'];
+  for (var i = 0; i < ids.length; i++) document.getElementById(ids[i]).value = '';
+}
+function saveWord() {
+  var k = document.getElementById('m-kor').value.trim();
+  var r = document.getElementById('m-rom').value.trim();
+  var e = document.getElementById('m-eng').value.trim();
+  if (!k || !r || !e) { alert('Please fill in Korean word, romanization, and meaning!'); return; }
+  vc.push({k:k, r:r, e:e, x:document.getElementById('m-ex').value.trim(), l:document.getElementById('m-lvl').value, known:false});
+  sv('ksp_vc', vc);
+  closeModal(); renderVocab(); updateStats();
+}
+document.getElementById('modal').addEventListener('click', function(e){ if (e.target === this) closeModal(); });
+
+// ── STATS ─────────────────────────────────────────────
+function getStreak() {
+  var s = 0; var today = new Date();
+  for (var i = 0; i < 365; i++) {
+    var d = new Date(today); d.setDate(d.getDate() - i);
+    var k = d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+    if (hm[k] && hm[k] > 0) s++; else if (i > 0) break;
+  }
+  return s;
+}
+function updateStreak() { var s = getStreak(); document.getElementById('snum').textContent = s; document.getElementById('s-str').textContent = s; }
+function buildHeatmap() {
+  var wrap = document.getElementById('hmap'); wrap.innerHTML = '';
+  var today = new Date();
+  for (var i = 27; i >= 0; i--) {
+    var d = new Date(today); d.setDate(d.getDate()-i);
+    var k = d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+    var min = hm[k] || 0;
+    var cls = 'hcell' + (min>45?' l4':min>25?' l3':min>10?' l2':min>0?' l1':'');
+    var cell = document.createElement('div');
+    cell.className = cls;
+    cell.title = d.toLocaleDateString() + ': ' + min + ' min';
+    wrap.appendChild(cell);
+  }
+}
+function updateStats() {
+  document.getElementById('s-min').textContent = st.min || 0;
+  document.getElementById('s-tasks').textContent = st.tasks || 0;
+  var known = 0; for (var i = 0; i < vc.length; i++) if (vc[i].known) known++;
+  document.getElementById('s-known').textContent = known;
+  buildHeatmap();
+  var html = '';
+  for (var i = 0; i < tp.length; i++) {
+    html += '<div class="trow" style="padding:8px 0"><div class="trow-top"><span class="trow-name" style="font-size:13px">'+tp[i].n+'</span><span class="trow-pct">'+tp[i].p+'%</span></div><div class="pbar"><div class="pfill" style="width:'+tp[i].p+'%;background:'+tp[i].c+'"></div></div></div>';
+  }
+  document.getElementById('s-topics').innerHTML = html;
+  updateStreak();
+}
+
+// ── NOTES ─────────────────────────────────────────────
+var notesEl = document.getElementById('notes');
+notesEl.value = ld('ksp_notes', '');
+notesEl.addEventListener('input', function(){ sv('ksp_notes', notesEl.value); });
+
+// ── INIT ──────────────────────────────────────────────
+buildChips();
+renderDay();
+renderGoals();
+renderSessions();
+renderTopics();
+renderVocab();
+updateStats();
+updateStreak();
+</script>
+</body>
+</html>
